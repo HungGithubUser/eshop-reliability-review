@@ -9,6 +9,7 @@ where each finding is proven by a test. The system reviewed is Microsoft's open-
 
 eShop is a reference application, and several of the gaps are acknowledged in its own comments. This sample
 shows the method. It is not a criticism of the eShop team.
+The findings and tests were shared with the eShop team in [dotnet/eShop#1134](https://github.com/dotnet/eShop/issues/1134).
 
 The service: https://hunggithubuser.github.io/reliable-backend/en.html <!-- link placeholder -->
 
