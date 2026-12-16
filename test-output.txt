@@ -1,0 +1,55 @@
+xUnit.net v3 In-Process Runner v4.0.3+384aa7f0b4 (64-bit .NET 11.0.1)
+  Discovering: EShop.ReliabilityTests
+  Discovered:  EShop.ReliabilityTests
+  Starting:    EShop.ReliabilityTests
+    EShop.ReliabilityTests.F1_FailedMessagesAreAcknowledgedAndLost.F1_poison_message_is_acked_and_dropped_without_a_trace_on_the_broker [FAIL]
+      Assert.DoesNotContain() Failure: Item found in collection
+                   ↓ (pos 0)
+      Collection: ["BasicAckAsync"]
+      Found:      "BasicAckAsync"
+      Stack Trace:
+        tests\EShop.ReliabilityTests\F1_FailedMessagesAreAcknowledgedAndLost.cs(48,0): at EShop.ReliabilityTests.F1_FailedMessagesAreAcknowledgedAndLost.F1_poison_message_is_acked_and_dropped_without_a_trace_on_the_broker()
+        --- End of stack trace from previous location ---
+    EShop.ReliabilityTests.F3_PublishIsNotConfirmedByTheBroker.F3_unroutable_event_is_returned_by_the_broker_but_nobody_listens [FAIL]
+      no handler is attached to BasicReturnAsync on the publish channel
+      Stack Trace:
+        tests\EShop.ReliabilityTests\F3_PublishIsNotConfirmedByTheBroker.cs(43,0): at EShop.ReliabilityTests.F3_PublishIsNotConfirmedByTheBroker.F3_unroutable_event_is_returned_by_the_broker_but_nobody_listens()
+        --- End of stack trace from previous location ---
+    EShop.ReliabilityTests.F3_PublishIsNotConfirmedByTheBroker.F3_publish_channel_has_no_publisher_confirms [FAIL]
+      the publish channel is created without CreateChannelOptions, so publisher confirmations are off (RabbitMQ.Client default)
+      Stack Trace:
+        tests\EShop.ReliabilityTests\F3_PublishIsNotConfirmedByTheBroker.cs(27,0): at EShop.ReliabilityTests.F3_PublishIsNotConfirmedByTheBroker.F3_publish_channel_has_no_publisher_confirms()
+        --- End of stack trace from previous location ---
+    EShop.ReliabilityTests.F1_FailedMessagesAreAcknowledgedAndLost.F1_message_is_acked_and_lost_when_the_handler_fails [FAIL]
+      Assert.DoesNotContain() Failure: Item found in collection
+                   ↓ (pos 0)
+      Collection: ["BasicAckAsync"]
+      Found:      "BasicAckAsync"
+      Stack Trace:
+        tests\EShop.ReliabilityTests\F1_FailedMessagesAreAcknowledgedAndLost.cs(30,0): at EShop.ReliabilityTests.F1_FailedMessagesAreAcknowledgedAndLost.F1_message_is_acked_and_lost_when_the_handler_fails()
+        --- End of stack trace from previous location ---
+    EShop.ReliabilityTests.F4_StockIsDecrementedTwiceOnRedelivery.F4_redelivered_paid_event_removes_stock_twice [FAIL]
+      Assert.Equal() Failure: Values differ
+      Expected: 8
+      Actual:   6
+      Stack Trace:
+        tests\EShop.ReliabilityTests\F4_StockIsDecrementedTwiceOnRedelivery.cs(38,0): at EShop.ReliabilityTests.F4_StockIsDecrementedTwiceOnRedelivery.F4_redelivered_paid_event_removes_stock_twice()
+        tests\EShop.ReliabilityTests\F4_StockIsDecrementedTwiceOnRedelivery.cs(38,0): at EShop.ReliabilityTests.F4_StockIsDecrementedTwiceOnRedelivery.F4_redelivered_paid_event_removes_stock_twice()
+        --- End of stack trace from previous location ---
+    EShop.ReliabilityTests.F2_OutboxNeverRetriesUnpublishedEvents.F2_event_left_in_progress_by_a_crash_is_never_picked_up_again [FAIL]
+      Assert.Contains() Failure: Filter not matched in collection
+      Collection: []
+      Stack Trace:
+        tests\EShop.ReliabilityTests\F2_OutboxNeverRetriesUnpublishedEvents.cs(83,0): at EShop.ReliabilityTests.F2_OutboxNeverRetriesUnpublishedEvents.F2_event_left_in_progress_by_a_crash_is_never_picked_up_again()
+        tests\EShop.ReliabilityTests\F2_OutboxNeverRetriesUnpublishedEvents.cs(84,0): at EShop.ReliabilityTests.F2_OutboxNeverRetriesUnpublishedEvents.F2_event_left_in_progress_by_a_crash_is_never_picked_up_again()
+        --- End of stack trace from previous location ---
+    EShop.ReliabilityTests.F2_OutboxNeverRetriesUnpublishedEvents.F2_event_that_failed_to_publish_is_never_picked_up_again [FAIL]
+      Assert.Contains() Failure: Filter not matched in collection
+      Collection: []
+      Stack Trace:
+        tests\EShop.ReliabilityTests\F2_OutboxNeverRetriesUnpublishedEvents.cs(51,0): at EShop.ReliabilityTests.F2_OutboxNeverRetriesUnpublishedEvents.F2_event_that_failed_to_publish_is_never_picked_up_again()
+        tests\EShop.ReliabilityTests\F2_OutboxNeverRetriesUnpublishedEvents.cs(52,0): at EShop.ReliabilityTests.F2_OutboxNeverRetriesUnpublishedEvents.F2_event_that_failed_to_publish_is_never_picked_up_again()
+        --- End of stack trace from previous location ---
+  Finished:    EShop.ReliabilityTests (ID = 'db3175c7edc6210f91b63146164d47a619ec836423e6ad2fdcbc885eba41dd1d')
+=== TEST EXECUTION SUMMARY ===
+   EShop.ReliabilityTests  Total: 10, Errors: 0, Failed: 7, Skipped: 0, Not Run: 0, Time: 0.830s
