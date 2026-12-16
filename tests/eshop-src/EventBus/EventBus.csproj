@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Project file written for this sample; the .cs files are copied unchanged from dotnet/eShop src/EventBus. -->
+  <PropertyGroup>
+    <RootNamespace>eShop.EventBus</RootNamespace>
+  </PropertyGroup>
+</Project>
