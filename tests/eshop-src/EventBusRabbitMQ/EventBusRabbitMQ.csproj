@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Project file written for this sample; the .cs files are copied unchanged from dotnet/eShop src/EventBusRabbitMQ.
+       RabbitMqDependencyInjectionExtensions.cs (Aspire wiring) is not copied; the tests construct RabbitMQEventBus directly. -->
+  <PropertyGroup>
+    <RootNamespace>eShop.EventBusRabbitMQ</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\ActivityExtensions.cs" Link="ActivityExtensions.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Same package and version as eShop (Directory.Packages.props): brings RabbitMQ.Client, Polly.Core, OpenTelemetry. -->
+    <PackageReference Include="Aspire.RabbitMQ.Client" Version="17.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EventBus\EventBus.csproj" />
+  </ItemGroup>
+</Project>
