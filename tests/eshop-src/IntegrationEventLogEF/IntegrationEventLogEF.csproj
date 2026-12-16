@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Project file written for this sample; the .cs files are copied unchanged from dotnet/eShop src/IntegrationEventLogEF.
+       eShop references Npgsql.EntityFrameworkCore.PostgreSQL; the code only needs EF Core relational APIs, so the tests run it on SQLite. -->
+  <PropertyGroup>
+    <RootNamespace>eShop.IntegrationEventLogEF</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\EventBus\EventBus.csproj" />
+  </ItemGroup>
+</Project>
