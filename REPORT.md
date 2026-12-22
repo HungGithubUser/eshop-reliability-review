@@ -154,7 +154,7 @@ Suspicions that the code, or a test, showed to be handled. They are listed becau
 
 ## 4. Not covered in this sample
 
-These are part of a full review but were left out to keep this sample short: consumer prefetch and throughput (no `BasicQos` is set, so a consumer takes every message in its queue at once), outbox table growth (published rows are never deleted), monitoring of queue depth and outbox backlog, and security.
+These are part of a full review but were left out to keep this sample short: consumer prefetch and throughput (no `BasicQos` is set, so a consumer takes every message in its queue at once), outbox table growth (published rows are never deleted), and monitoring of queue depth and outbox backlog. Security is not part of the review.
 
 ## Appendix: how to run the proof
 
