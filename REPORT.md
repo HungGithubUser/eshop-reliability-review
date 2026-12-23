@@ -40,7 +40,7 @@ eShop says this itself, right above the ack:
 
 Credit to the authors for flagging it. This review adds what it costs in this system. Every handler in scope is affected. Examples:
 
-- Ordering's `OrderPaymentSucceededIntegrationEventHandler` fails on a database timeout: the order stays in `StockConfirmed` forever. Catalog never gets `OrderStatusChangedToPaid`, so stock is never reduced.
+- Ordering's `OrderPaymentSucceededIntegrationEventHandler` fails because the database stays unavailable for longer than EF Core's retries last: the order stays in `StockConfirmed` forever. Catalog never gets `OrderStatusChangedToPaid`, so stock is never reduced.
 - PaymentProcessor's handler publishes directly (`OrderStatusChangedToStockConfirmedIntegrationEventHandler.cs:32`). If that publish throws, the payment result is lost and the order waits forever.
 - A message from a publisher on a newer contract version that fails to deserialize is dropped. Nobody can see it or replay it.
 
@@ -74,7 +74,7 @@ With retries in place, handlers will see the same message more than once. That m
 - **Process killed between "in progress" and "published"** (deploy, out of memory, node drain). The row stays `InProgress` forever, for the same reason.
 - **Process killed between commit and publish.** The row stays `NotPublished`, but the query is also filtered by `TransactionId` (`:22`). Only the request that wrote the row knows that id, and the request died with the process. There is no hosted service that publishes leftover events: the only hosted services in scope are the RabbitMQ consumer itself and OrderProcessor's grace-period loop.
 
-`RabbitMQEventBus.PublishAsync` does retry `BrokerUnreachableException` and `SocketException` with exponential backoff (`RabbitMQEventBus.cs:302-320`). That covers short outages of those two kinds, inside the same process. It does not survive a restart, and other exception types are not retried.
+`RabbitMQEventBus.PublishAsync` wraps the publish in a retry for `BrokerUnreachableException` and `SocketException` (`RabbitMQEventBus.cs:302-320`), but calls it with Polly's synchronous `Execute` (`:57`). That returns the unfinished task, so a failed publish is not retried. `ExecuteAsync` would fix that; it would still not survive a restart. (Corrected on 23 December 2026: an earlier version of this report said that these retries work.)
 
 **Business impact.** When Ordering's `OrderStatusChangedToAwaitingValidation` event is lost, Catalog never checks stock and the order stays in "awaiting validation". When Catalog's `ProductPriceChanged` event is lost, Webhooks.API never notifies subscribers of the new price. In both cases the event is still in the database, so it can be recovered, but only by hand, and only if someone notices.
 
