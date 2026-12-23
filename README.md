@@ -7,7 +7,7 @@ where each finding is proven by a test. The system reviewed is Microsoft's open-
 - **[REPORT.md](REPORT.md)** is the deliverable, as a client would receive it: a summary table, one section per finding, and a "checked and fine" list.
 - **[tests/](tests/)** holds the proof: one or more failing tests per finding, run against eShop's own code.
 
-eShop is a reference application, and several of the gaps are acknowledged in its own comments. This sample
+eShop is a reference application, and one of the gaps (F1) is acknowledged in its own comments. This sample
 shows the method. It is not a criticism of the eShop team.
 The findings and tests were shared with the eShop team in [dotnet/eShop#1134](https://github.com/dotnet/eShop/issues/1134).
 

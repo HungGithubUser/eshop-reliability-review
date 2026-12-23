@@ -4,11 +4,11 @@
 **Scope:** the messaging path. `src/EventBus`, `src/EventBusRabbitMQ`, `src/IntegrationEventLogEF`, and the integration-event publish and handle code in Ordering.API, OrderProcessor, PaymentProcessor, Basket.API and Catalog.API.
 **Method:** code reading against the ways messages get lost, duplicated, reordered or stuck; then one failing test per finding, run against eShop's own classes (copied unchanged) with fakes and in-memory SQLite, so the proof runs with `dotnet test` and no Docker.
 
-> **About this sample.** eShop is Microsoft's reference application. It shows how the pieces of a .NET microservice system fit together; it is not meant to be run as a shop, and its authors say so in the code. Several gaps below are acknowledged in eShop's own comments, and this report credits them where they are. This sample shows the review method on public code. It is not a criticism of the eShop team.
+> **About this sample.** eShop is Microsoft's reference application. It shows how the pieces of a .NET microservice system fit together; it is not meant to be run as a shop, and its authors say so in the code. One gap below (F1) is acknowledged in eShop's own comments, and this report credits it there. This sample shows the review method on public code. It is not a criticism of the eShop team.
 
 ## 1. Summary
 
-The foundations are good. Business changes and their outgoing events are saved in one database transaction, messages are published as persistent, consumer queues are durable, and the consumer uses manual acknowledgement. Order status changes are guarded, so late or repeated status events are ignored.
+The foundations are good. Business changes and their outgoing events are saved in one database transaction, messages are published as persistent, consumer queues are durable, and the consumer uses manual acknowledgement. Almost all order status changes are guarded, so late or repeated status events are ignored (section 3 names the exception).
 
 The risks are in what happens **after** something fails: a failed handler throws the message away, an event whose publish failed is never sent again, and "published" does not mean the broker has the message. One handler also changes stock twice if its message is delivered twice.
 
