@@ -1,7 +1,7 @@
 # Sample reliability review: dotnet/eShop messaging
 
 This is a public sample of a fixed-price **message-processing reliability review** for .NET systems,
-where each finding is proven by a test. The system reviewed is Microsoft's open-source reference app
+where each finding has at least one failing test. (For F3 the test shows a missing setting, not a lost message.) The system reviewed is Microsoft's open-source reference app
 [dotnet/eShop](https://github.com/dotnet/eShop) (MIT), at commit `f75cb1d` (2026-11-30).
 
 - **[REPORT.md](REPORT.md)** is the deliverable, as a client would receive it: a summary table, one section per finding, and a "checked and fine" list.
@@ -10,6 +10,8 @@ where each finding is proven by a test. The system reviewed is Microsoft's open-
 eShop is a reference application, and one of the gaps (F1) is acknowledged in its own comments. This sample
 shows the method. It is not a criticism of the eShop team.
 The findings and tests were shared with the eShop team in [dotnet/eShop#1134](https://github.com/dotnet/eShop/issues/1134).
+On 25 December 2026, `f75cb1d` was still the newest commit on eShop's main branch, and the eShop team had not replied.
+[Pull request #1138](https://github.com/dotnet/eShop/pull/1138), by an outside contributor, proposes fixes for all four. It is not merged.
 
 The same review for your system: [message-processing reliability review](https://hunggithubuser.github.io/reliable-backend/review.html). Write-up of these findings: [Four ways a .NET RabbitMQ app loses or duplicates messages](https://hunggithubuser.github.io/reliable-backend/blog/eshop-messaging-reliability-review.html).
 
@@ -30,13 +32,21 @@ Requirements: .NET SDK 11 (eShop targets `net11.0`). No Docker, RabbitMQ or Post
 dotnet test --solution SampleReview.slnx
 ```
 
-Expected result: **10 tests, 7 failed, 3 passed.** The run ends with "Failed!" and exit code 2: that is the result this sample is meant to show. Last run: 23 December 2026, SDK 11.0.101.
+Expected result: **10 tests, 7 failed, 3 passed.** The run ends with "Failed!" and exit code 2: that is the result this sample is meant to show. Last run: 25 December 2026, SDK 11.0.101, from a new clone in a Linux container.
 
-- The 7 failing tests are named `F1_...` to `F4_...`. Red means the finding is present in the eShop code; a fix turns its test green.
+- The 7 failing tests are named `F1_...` to `F4_...`. Red means the finding is present in the eShop code.
+- To check a fix, copy the changed eShop files over `tests/eshop-src/`. F1 and F3 turn green without other changes. F4 does too, but a fix that adds a table needs that table in the stand-in `CatalogContext`.
+  The two F2 tests ask eShop's only query for unsent events. A fix that adds a second query or a relay leaves them red until you point them at the new code.
 - `Control_...` tests (2) check that the test setup itself works: a successful message is acked, and an event saved with its transaction is published and marked.
 - `Checked_MessageWithoutTraceHeaders` (1) is a suspicion that turned out to be handled. It is listed under "Checked and fine" in the report.
 
 The recorded output of the run behind the report is in [test-output.txt](test-output.txt).
+
+No .NET 11 SDK? The same run in Docker:
+
+```
+docker run --rm mcr.microsoft.com/dotnet/sdk:11.0 bash -c "git clone -q https://github.com/HungGithubUser/eshop-reliability-review /w && cd /w && dotnet test --solution SampleReview.slnx"
+```
 
 If your machine blocks running freshly built `.exe` files (application control), `dotnet test` cannot start the
 test app. Build, then run the test assembly through `dotnet` instead (this is how `test-output.txt` was produced):

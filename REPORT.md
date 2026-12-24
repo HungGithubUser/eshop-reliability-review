@@ -16,7 +16,7 @@ The risks are in what happens **after** something fails: a failed handler throws
 |---|---|---|---|---|---|---|
 | F1 | A message whose handler fails is acknowledged and deleted | High | A database blip during a handler loses that step for good. Example: an order is paid but never marked paid, and stock is never reduced. Nobody is told; the broker shows nothing. | `F1_message_is_acked_and_lost_when_the_handler_fails`, `F1_poison_message_is_acked_and_dropped_without_a_trace_on_the_broker` | Nack failed messages to a dead-letter exchange, with a delayed retry queue for transient errors | 1 day |
 | F2 | The outbox never re-sends an event whose first publish did not complete | High | If RabbitMQ is unreachable for a moment, or the service restarts at the wrong time, the event stays in the database and is never sent. Orders stop in "awaiting validation"; webhook subscribers never hear about price changes. | `F2_event_that_failed_to_publish_is_never_picked_up_again`, `F2_event_left_in_progress_by_a_crash_is_never_picked_up_again` | A background relay that publishes every unsent event by state and age, not by transaction id | 1 day |
-| F3 | "Published" is recorded before the broker confirms it has the message | Medium | An event can be marked as sent and still be lost: during a broker restart, or when no queue is bound yet for it. The outbox then reports success for something nobody received. | `F3_publish_channel_has_no_publisher_confirms`, `F3_unroutable_event_is_returned_by_the_broker_but_nobody_listens` | Turn on publisher confirms with tracking; handle `BasicReturnAsync` | 2–4 h |
+| F3 | "Published" is recorded before the broker confirms it has the message | Medium | An event can be marked as sent and still be lost: during a broker restart, or when no queue is bound yet for it. The outbox then reports success for something nobody received. | `F3_publish_channel_has_no_publisher_confirms`, `F3_unroutable_event_is_returned_by_the_broker_but_nobody_listens` | Turn on publisher confirms with tracking, which also reports unroutable events | 2–4 h |
 | F4 | A redelivered "order paid" message reduces stock twice | Medium | If Catalog restarts between saving and acknowledging, the order's items are taken out of stock twice. Products show as sold out while they are still on the shelf. | `F4_redelivered_paid_event_removes_stock_twice` | Record processed event ids per handler in the same transaction as the stock change | 2–4 h |
 
 **Recommendation:** fix F1 and F2 first, together: F2's relay will re-send events, so consumers must survive duplicates, which is F4 (and the same check for any other non-idempotent handler). F3 is small and can go in the same change as F2. Total for F1–F4: about 3 days, including tests.
@@ -57,6 +57,8 @@ The only trace is a warning in one service's log. Nothing on the broker side (qu
 1. Declare each service queue with `x-dead-letter-exchange` pointing to a `<queue>.dlx` exchange and a parking queue.
 2. In `OnMessageReceived`: ack only on success. On a transient failure, republish to a retry queue with a TTL (for example 10 s, 1 min, 10 min, counted in a header), then ack the original. On a permanent failure (deserialization, validation), or after the last retry, `BasicNackAsync(requeue: false)` so it lands in the parking queue.
 3. Alert on parking-queue depth, and give operators a small replay command.
+
+RabbitMQ refuses to redeclare an existing queue with other arguments. For queues that already exist, set the dead-letter exchange with a policy, or create new queues and move over.
 
 With retries in place, handlers will see the same message more than once. That makes F4 a prerequisite.
 
@@ -121,10 +123,9 @@ The impact is the same as F2, with one difference: the outbox row says `Publishe
 var channel = await _rabbitMQConnection.CreateChannelAsync(
     new CreateChannelOptions(publisherConfirmationsEnabled: true,
                              publisherConfirmationTrackingEnabled: true));
-channel.BasicReturnAsync += (_, args) => { /* log + throw/flag: unroutable */ };
 ```
 
-With tracking on, `BasicPublishAsync` waits for the broker's ack and throws on a nack, so the outbox marks `Published` only when the broker really has the message. Reuse one publish channel (or a small pool) instead of creating one per message. Also declare the consumer queues and bindings at deploy time, not only at consumer startup.
+With tracking on, `BasicPublishAsync` waits for the broker's ack. It throws on a nack, and also when a `mandatory` message comes back as unroutable (checked with RabbitMQ.Client 7.0.0 and RabbitMQ 4.1), so the outbox marks `Published` only when the broker really has the message. Reuse one publish channel (or a small pool) instead of creating one per message. Also declare the consumer queues and bindings at deploy time, not only at consumer startup.
 
 ---
 
@@ -162,4 +163,4 @@ These are part of a full review but were left out to keep this sample short: con
 dotnet test --solution SampleReview.slnx
 ```
 
-No Docker needed. See [README.md](README.md). Each test name starts with its finding number; red means the finding is present, green means it is fixed.
+No Docker needed. See [README.md](README.md). Each test name starts with its finding number; red means the finding is present. The README says how to check a fix.

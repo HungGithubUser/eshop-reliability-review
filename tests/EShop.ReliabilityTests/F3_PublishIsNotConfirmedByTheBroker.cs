@@ -37,9 +37,9 @@ public class F3_PublishIsNotConfirmedByTheBroker
         await harness.Bus.PublishAsync(Evt);
 
         // The publish uses mandatory: true (RabbitMQEventBus.cs:100), so the broker sends an unroutable
-        // message back as basic.return. Expected: someone handles that return (log, fail the publish).
-        var subscribedToReturns = harness.PublishChannel.ReceivedCalls()
-            .Any(c => c.GetMethodInfo().Name == "add_BasicReturnAsync");
-        Assert.True(subscribedToReturns, "no handler is attached to BasicReturnAsync on the publish channel");
+        // message back as basic.return. Expected: a handler for it, or tracking, which makes the publish throw.
+        var returnIsHandled = harness.PublishChannelOptions?.PublisherConfirmationTrackingEnabled == true
+            || harness.PublishChannel.ReceivedCalls().Any(c => c.GetMethodInfo().Name == "add_BasicReturnAsync");
+        Assert.True(returnIsHandled, "no handler is attached to BasicReturnAsync on the publish channel");
     }
 }
