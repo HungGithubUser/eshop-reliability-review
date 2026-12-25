@@ -8,7 +8,7 @@ where each finding has at least one failing test. (For F3 the test shows a missi
 - **[tests/](tests/)** holds the proof: one or more failing tests per finding, run against eShop's own code.
 
 eShop is a reference application, and one of the gaps (F1) is acknowledged in its own comments. This sample
-shows the method. It is not a criticism of the eShop team.
+shows the method. It is my own project, made with AI tools. Microsoft did not order it, and it is not a criticism of the eShop team.
 The findings and tests were shared with the eShop team in [dotnet/eShop#1134](https://github.com/dotnet/eShop/issues/1134).
 On 25 December 2026, `f75cb1d` was still the newest commit on eShop's main branch, and the eShop team had not replied.
 [Pull request #1138](https://github.com/dotnet/eShop/pull/1138), by an outside contributor, proposes fixes for all four. It is not merged.
